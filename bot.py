@@ -85,12 +85,12 @@ FEEDS = [
 KIND_RANK = {"official": 0, "media": 1, "niche": 2}
 
 CAT_TITLES = {
-    "macro": "🏛 اقتصاد کلان و سیاست پولی",
+    "macro": "🏛 اقتصاد کلان",
     "energy": "⛽ انرژی",
     "stocks": "📈 بازار سهام",
-    "fx": "💵 ارز و فارکس",
+    "fx": "📊 فارکس",
     "metals": "🥇 فلزات",
-    "crypto": "₿ رمزارز",
+    "crypto": "₿ کریپتو",
 }
 
 # کلیدواژه -> وزن (فقط برای پیش‌فیلتر؛ تصمیم نهایی اهمیت با مدل است)
@@ -315,13 +315,13 @@ PROMPT = """تو سردبیر ارشد یک رسانه اقتصادی فارسی
 وظیفه: مهم‌ترین و اثرگذارترین خبرها را انتخاب کن و برای یک بولتن حرفه‌ای تلگرامی به فارسی بنویس.
 
 حوزه‌های مجاز (category): macro (اقتصاد کلان، سیاست پولی، بانک‌های مرکزی، داده‌های اقتصادی)، energy (نفت، گاز، انرژی)،
-stocks (سهام و شاخص‌ها و شرکت‌های بزرگ)، fx (ارز و فارکس)، metals (طلا، نقره، مس و فلزات)، crypto (رمزارز).
+stocks (سهام و شاخص‌ها و شرکت‌های بزرگ)، fx (فارکس)، metals (طلا، نقره، مس و فلزات)، crypto (کریپتو).
 
 قواعد انتخاب:
 - فقط خبرهایی که واقعاً بر بازارها اثر می‌گذارند. هرگز برای پر کردن گزارش خبر کم‌اهمیت انتخاب نکن. اگر خبر مهمی نیست، items را خالی برگردان.
 - فقط خبر اقتصادی و مالی. هیچ خبر سیاسی منتشر نکن: انتخابات، احزاب، دیپلماسی، جنگ و درگیری نظامی، مذاکرات سیاسی، اظهارات سیاستمداران درباره موضوعات غیراقتصادی، حتی اگر منبع به واکنش بازار اشاره کرده باشد.
 - استثنا: تصمیم‌ها و داده‌های رسمی اقتصادی (بانک مرکزی، آمار رسمی، بودجه و تعرفه‌های مشخص با محتوای اقتصادی). در این موارد هم لحن خبر اقتصادی باشد، نه سیاسی.
-- در بخش impact علت‌های سیاسی را بازگو نکن؛ فقط اثر اقتصادی/بازاری را بنویس.
+- تعداد خبر هر حوزه به‌طور میانگین ۱ تا ۲ باشد و به اهمیت خبرها بستگی دارد: اگر خبر مهم بیشتری بود یکی بیشتر، اگر کمتر بود یکی کمتر (حتی صفر). برای کریپتو میانگین ۱ خبر. حوزه‌ای که خبر مهم ندارد را خالی بگذار.
 - اخبار اجتماعی، سرگرمی و غیرمالی را رد کن.
 - محتوای تبلیغاتی، آموزشی، پراپ‌تریدینگ و معرفی کارگزار را رد کن.
 - اگر چند خبر یک رویداد را پوشش می‌دهند، فقط یکی را (بهترین/رسمی‌ترین) انتخاب کن.
@@ -334,12 +334,11 @@ stocks (سهام و شاخص‌ها و شرکت‌های بزرگ)، fx (ارز 
 - نام‌های تخصصی در صورت نیاز با معادل انگلیسی، مثل «شاخص قیمت مصرف‌کننده (CPI)».
 - headline: تیتر کوتاه و دقیق.
 - detail: فقط برای خبرهای با importance حداقل ۷، یک یا دو جمله توضیح تکمیلی؛ در غیر این صورت رشته خالی.
-- impact: یک جمله درباره اثر احتمالی بر بازار مرتبط، با لحن احتمالی («ممکن است»، «محتمل است») و بدون عدد جدید. اگر اثر روشنی وجود ندارد، رشته خالی.
 - واقعیت خبری را از تحلیل احتمالی جدا کن. هیچ توصیه خرید، فروش یا سیگنال معاملاتی ننویس.
 - حداکثر {MAX} خبر.
 
 خروجی فقط JSON معتبر به این شکل:
-{"items":[{"id":<شماره خبر>,"category":"macro|energy|stocks|fx|metals|crypto","headline":"...","detail":"...","impact":"...","importance":<1-10>}]}
+{"items":[{"id":<شماره خبر>,"category":"macro|energy|stocks|fx|metals|crypto","headline":"...","detail":"...","importance":<1-10>}]}
 
 اخبار (بازه: {WINDOW}):
 {DATA}
@@ -416,26 +415,36 @@ def validate(items, cands):
         if idx in seen_ids or cat not in CAT_TITLES or not headline or imp < MIN_IMPORTANCE:
             continue
         detail = str(it.get("detail") or "").strip() if imp >= 7 else ""
-        impact = str(it.get("impact") or "").strip()
         src_nums = numbers(c["title"] + " " + c["text"] + " " + c["summary"])
-        if numbers(impact) - src_nums:
-            impact = ""                       # عدد جدید در تحلیل احتمالی مجاز نیست
         if numbers(headline) - src_nums:
             print(f"✗ حذف (عدد تیتر با منبع نمی‌خواند): {c['title'][:60]}")
             continue
         if numbers(detail) - src_nums:
             detail = ""                       # خبر می‌ماند، فقط توضیح مشکوک حذف می‌شود
         seen_ids.add(idx)
-        good.append({"cat": cat, "headline": headline, "detail": detail, "impact": impact,
+        good.append({"cat": cat, "headline": headline, "detail": detail,
                      "importance": imp, "source": c["source"], "en_title": c["title"]})
     good.sort(key=lambda x: -x["importance"])
-    return good
+    # سهمیه هر حوزه: پایه ۲ (کریپتو ۱)، یکی بیشتر فقط برای خبر بسیار مهم
+    base = {"crypto": 1}
+    extra_min = {"crypto": 8}
+    used, out = {}, []
+    for it in good:
+        cat = it["cat"]
+        n = used.get(cat, 0)
+        cap = base.get(cat, 2)
+        if n < cap or (n == cap and it["importance"] >= extra_min.get(cat, 9)):
+            out.append(it)
+            used[cat] = n + 1
+        else:
+            print(f"✂ سهمیه حوزه {cat} پر است: {it['en_title'][:60]}")
+    return out
 
 
 # ───────────────────────── ساخت پیام ─────────────────────────
 def render(items, slot):
     esc = lambda s: html.escape(s.strip())
-    out = ["<b>NOTIO BRIEF</b>", "مرور مهم‌ترین تحولات اقتصادی"]
+    out = ["<b>NOTIO BRIEF</b> | مرور مهم‌ترین اخبار اقتصادی روز"]
     order = []
     for it in items:                           # ترتیب حوزه‌ها بر اساس مهم‌ترین خبر هر حوزه
         if it["cat"] not in order:
@@ -446,9 +455,7 @@ def render(items, slot):
             out += ["", f"▪️ <b>{esc(it['headline'])}</b>"]
             if it["detail"]:
                 out.append(esc(it["detail"]))
-            if it["impact"]:
-                out.append(f"📊 {esc(it['impact'])}")
-            out.append(f"<i>منبع: {esc(it['source'])}</i>")
+            out.append(f"<i>{esc(it['source'])}</i>")
     out += ["", FOOTER]
     return "\n".join(out)
 
