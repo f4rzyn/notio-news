@@ -1,5 +1,5 @@
 """
-NOTIO BRIEF - دو گزارش روزانه (۱۰:۰۰ و ۲۲:۰۰ به وقت تهران)
+NOTIO BRIEF - یک گزارش روزانه (۲۲:۰۰ به وقت تهران)
 گردآوری از RSS منابع رسمی/معتبر -> فیلتر و اعتبارسنجی -> Gemini -> یک پیام تلگرام
 """
 import os, re, sys, json, time, calendar, html, requests, feedparser
@@ -7,18 +7,19 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, time as dtime
 from difflib import SequenceMatcher
 from zoneinfo import ZoneInfo
-import jdatetime
 
 # ───────────────────────── تنظیمات ─────────────────────────
 TZ = ZoneInfo("Asia/Tehran")
 CHAT = "@notiomarkets"
 FOOTER = "@notiomarkets | @notiocommunity"
-SLOT_HOURS = (10, 22)      # ساعت گزارش‌ها به وقت تهران
+SLOT_HOURS = (22,)         # ساعت گزارش به وقت تهران (یک‌بار در روز)
+WINDOW_HOURS = 24          # بازه خبری هر گزارش
 GRACE_HOURS = 4            # اگر GitHub دیر اجرا کرد، تا چند ساعت بعد از ساعت گزارش هنوز مجاز است
 MIN_IMPORTANCE = 6         # حداقل امتیاز اهمیت (۱ تا ۱۰) برای انتشار
 MAX_ITEMS = 9              # حداکثر تعداد خبر در هر گزارش
-MAX_CANDIDATES = 18        # تعداد خبر پیش‌فیلترشده که به مدل داده می‌شود
-PREFILTER_MIN = 4          # حداقل امتیاز کلیدواژه‌ای برای ورود به فهرست نامزدها
+MAX_CANDIDATES = 28        # تعداد خبر پیش‌فیلترشده که به مدل داده می‌شود
+PREFILTER_MIN = 3          # حداقل امتیاز کلیدواژه‌ای برای ورود به فهرست نامزدها
+MAX_PER_SOURCE = 5         # حداکثر نامزد از هر منبع
 MSG_LIMIT = 3900           # سقف کاراکتر پیام (حد تلگرام ۴۰۹۶)
 STATE_FILE = "state.json"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; NotioBriefBot/1.0)"}
@@ -31,7 +32,6 @@ FEEDS = [
     ("https://www.bls.gov/feed/bls_latest.rss", "اداره آمار کار آمریکا (BLS)", "official", 3),
     ("https://apps.bea.gov/rss/rss.xml", "اداره تحلیل اقتصادی آمریکا (BEA)", "official", 3),
     ("https://www.eia.gov/rss/todayinenergy.xml", "اداره اطلاعات انرژی آمریکا (EIA)", "official", 3),
-    ("https://www.eia.gov/rss/press_releases.xml", "اداره اطلاعات انرژی آمریکا (EIA)", "official", 3),
     ("https://www.ecb.europa.eu/rss/press.html", "بانک مرکزی اروپا", "official", 3),
     ("https://www.bankofengland.co.uk/rss/news", "بانک مرکزی انگلیس", "official", 3),
     ("https://www.boj.or.jp/en/rss/whatsnew.xml", "بانک مرکزی ژاپن", "official", 3),
@@ -42,8 +42,20 @@ FEEDS = [
     ("https://feeds.content.dowjones.io/public/rss/mw_topstories", "MarketWatch", "media", 0),
     ("https://feeds.content.dowjones.io/public/rss/mw_marketpulse", "MarketWatch", "media", 0),
     ("https://www.coindesk.com/arc/outboundfeeds/rss/", "CoinDesk", "media", 0),
+    ("https://investinglive.com/feed/news/", "investingLive", "media", 0),
+    ("https://investinglive.com/feed/centralbank/", "investingLive", "media", 0),
+    ("https://investinglive.com/feed/cryptocurrency/", "investingLive", "media", 0),
+    ("https://finance.yahoo.com/news/rssindex", "Yahoo Finance", "media", 0),
+    ("https://feeds.content.dowjones.io/public/rss/RSSMarketsMain", "وال‌استریت ژورنال", "media", 0),
+    ("https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml", "نیویورک‌تایمز", "media", 0),
+    ("https://feeds.bloomberg.com/markets/news.rss", "Bloomberg", "media", 0),
+    ("https://www.theblock.co/rss.xml", "The Block", "media", 0),
+    ("https://www.financialjuice.com/feed.ashx?xy=rss", "FinancialJuice", "niche", 0),
+    ("https://www.odaily.news/rss", "Odaily", "niche", 0),
+    ("https://feeds.bbci.co.uk/news/business/rss.xml", "BBC Business", "media", 0),
+    ("https://www.theguardian.com/business/rss", "Guardian Business", "media", 0),
+    ("https://decrypt.co/feed", "Decrypt", "niche", 0),
     ("https://oilprice.com/rss/main", "OilPrice", "niche", 0),
-    ("https://www.fxstreet.com/rss/news", "FXStreet", "niche", 0),
     ("https://cointelegraph.com/rss", "Cointelegraph", "niche", 0),
     ("https://www.mining.com/feed/", "Mining.com", "niche", 0),
 ]
@@ -96,15 +108,13 @@ KEYWORDS = {
 }
 
 PENALTY = (r"stocks? to buy|best stocks|how to|should you|top \d+|motley|\bopinion\b|\bsponsored\b|"
-           r"podcast|\bwatch\b:|here's why you|horoscope|celebrity|sports|\bnfl\b|\bnba\b")
+           r"podcast|\bwatch\b:|here's why you|horoscope|celebrity|sports|\bnfl\b|\bnba\b|"
+           r"prop trad|best (?:forex|online|futures|crypto) brokers|webinar|loyalty program|get certified")
 
 STOP = set("the a an of to in on for and or at by with as from is are was were be will after amid "
            "over its it that this says say new us u.s. than more into about up down".split())
 
 P2E = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩٫٬", "01234567890123456789.,")
-FA_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
-             "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
-FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 
 
 # ───────────────────────── زمان‌بندی ─────────────────────────
@@ -115,7 +125,7 @@ def current_slot(now):
         for h in SLOT_HOURS:
             slots.append(datetime.combine(d, dtime(h, 0), tzinfo=TZ))
     slot = max(s for s in slots if s <= now)
-    start = slot - timedelta(hours=12)   # بازه هر گزارش دقیقاً ۱۲ ساعت است
+    start = slot - timedelta(hours=WINDOW_HOURS)
     return slot, start
 
 
@@ -234,10 +244,13 @@ def dedupe_and_verify(cands, sent_titles):
                 dup["confirmations"] += 1
             continue
         kept.append(c)
-    # رسانه تخصصی بدون تأیید منبع دیگر منتشر نمی‌شود
-    kept = [c for c in kept if c["kind"] != "niche" or c["confirmations"] >= 1]
     kept.sort(key=lambda c: (-(c["score"] + 2 * c["confirmations"]), -c["ts"]))
-    return kept[:MAX_CANDIDATES]
+    counts, capped = {}, []                  # جلوگیری از تسلط یک منبع بر فهرست
+    for c in kept:
+        counts[c["source"]] = counts.get(c["source"], 0) + 1
+        if counts[c["source"]] <= MAX_PER_SOURCE:
+            capped.append(c)
+    return capped[:MAX_CANDIDATES]
 
 
 def article_text(c):
@@ -269,7 +282,7 @@ def gemini_models(key):
     return (preferred + extra)[:6]
 
 
-PROMPT = """تو سردبیر ارشد یک رسانه اقتصادی فارسی (Notio Markets) هستی. فهرست خبرهای زیر از منابع رسمی و معتبر گرفته شده است.
+PROMPT = """تو سردبیر ارشد یک رسانه اقتصادی فارسی (Notio Markets) هستی. فهرست خبرهای زیر از منابع رسمی و رسانه‌های معتبر بین‌المللی گرفته شده است.
 وظیفه: مهم‌ترین و اثرگذارترین خبرها را انتخاب کن و برای یک بولتن حرفه‌ای تلگرامی به فارسی بنویس.
 
 حوزه‌های مجاز (category): macro (اقتصاد کلان، سیاست پولی، بانک‌های مرکزی، داده‌های اقتصادی)، energy (نفت، گاز، انرژی)،
@@ -278,6 +291,7 @@ stocks (سهام و شاخص‌ها و شرکت‌های بزرگ)، fx (ارز 
 قواعد انتخاب:
 - فقط خبرهایی که واقعاً بر بازارها اثر می‌گذارند. هرگز برای پر کردن گزارش خبر کم‌اهمیت انتخاب نکن. اگر خبر مهمی نیست، items را خالی برگردان.
 - اخبار سیاسی، اجتماعی، سرگرمی و غیرمالی فقط اگر اثر اقتصادی مستقیم و قابل‌توجه دارند.
+- محتوای تبلیغاتی، آموزشی، پراپ‌تریدینگ و معرفی کارگزار را رد کن.
 - اگر چند خبر یک رویداد را پوشش می‌دهند، فقط یکی را (بهترین/رسمی‌ترین) انتخاب کن.
 - خبرهای تحلیلی، توصیه‌ای یا «چه سهمی بخریم» را رد کن.
 - importance عدد ۱ تا ۱۰ است؛ ۸ به بالا فقط برای رویدادهای واقعاً بزرگ (تصمیم نرخ بهره، داده‌های کلیدی، تحول بزرگ بازار).
@@ -372,12 +386,13 @@ def validate(items, cands):
         detail = str(it.get("detail") or "").strip() if imp >= 7 else ""
         impact = str(it.get("impact") or "").strip()
         src_nums = numbers(c["title"] + " " + c["text"] + " " + c["summary"])
-        bad = (numbers(headline) | numbers(detail)) - src_nums
         if numbers(impact) - src_nums:
             impact = ""                       # عدد جدید در تحلیل احتمالی مجاز نیست
-        if bad:
-            print(f"✗ حذف به‌دلیل عدد غیرقابل‌تطبیق با منبع {bad}: {c['title'][:60]}")
+        if numbers(headline) - src_nums:
+            print(f"✗ حذف (عدد تیتر با منبع نمی‌خواند): {c['title'][:60]}")
             continue
+        if numbers(detail) - src_nums:
+            detail = ""                       # خبر می‌ماند، فقط توضیح مشکوک حذف می‌شود
         seen_ids.add(idx)
         good.append({"cat": cat, "headline": headline, "detail": detail, "impact": impact,
                      "importance": imp, "source": c["source"], "en_title": c["title"]})
@@ -388,11 +403,7 @@ def validate(items, cands):
 # ───────────────────────── ساخت پیام ─────────────────────────
 def render(items, slot):
     esc = lambda s: html.escape(s.strip())
-    jd = jdatetime.date.fromgregorian(date=slot.date())
-    date_fa = f"{jd.day} {FA_MONTHS[jd.month - 1]} {jd.year}".translate(FA_DIGITS)
-    kind = "صبحگاهی" if slot.hour == SLOT_HOURS[0] else "شامگاهی"
-    out = ["<b>NOTIO BRIEF</b>", "مرور مهم‌ترین تحولات اقتصادی", "",
-           f"📅 {date_fa} | گزارش {kind}"]
+    out = ["<b>NOTIO BRIEF</b>", "مرور مهم‌ترین تحولات اقتصادی"]
     order = []
     for it in items:                           # ترتیب حوزه‌ها بر اساس مهم‌ترین خبر هر حوزه
         if it["cat"] not in order:
