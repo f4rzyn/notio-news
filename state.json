@@ -1,6 +1,7 @@
 {
  "slots": {
-  "2026-12-16T10:00": "sent"
+  "2026-12-16T10:00": "sent",
+  "2026-12-16T22:00": "sent"
  },
  "titles": [
   {
@@ -14,6 +15,34 @@
   {
    "t": "Coinbase launches stock perpetual futures for U.S. customers in push toward round-the-clock trading",
    "k": "2026-12-16T10:00"
+  },
+  {
+   "t": "Germany December flash manufacturing PMI 52.1 vs 54.6 expected",
+   "k": "2026-12-16T22:00"
+  },
+  {
+   "t": "The Dow and Nasdaq have erased their 2026 gains. These markets are still ahead",
+   "k": "2026-12-16T22:00"
+  },
+  {
+   "t": "Banks’ record losing streak plunges sector into bear market. Two major worries plague the industry",
+   "k": "2026-12-16T22:00"
+  },
+  {
+   "t": "FinancialJuice: EIA Crude Oil Inventories Actual -2.074M (Forecast 2.17M, Previous 2.360M)",
+   "k": "2026-12-16T22:00"
+  },
+  {
+   "t": "investingLive European session wrap: Dollar keeps climbing as stocks stay on shaky ground",
+   "k": "2026-12-16T22:00"
+  },
+  {
+   "t": "Pound sinks after inflation data casts doubt on extent of rate rises",
+   "k": "2026-12-16T22:00"
+  },
+  {
+   "t": "Asian Coal Prices Hit Three-Year High as China’s Cold Snap Boosts Demand",
+   "k": "2026-12-16T22:00"
   }
  ]
 }
