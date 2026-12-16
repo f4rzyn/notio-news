@@ -2,10 +2,9 @@ name: notio-brief
 
 on:
   schedule:
-    # فقط «بیدارباش» هستند: ۰۶:۳۵ UTC ≈ ۱۰:۰۵ تهران و ۱۸:۳۵ UTC ≈ ۲۲:۰۵ تهران
-    # اجراهای بعدی هر ساعت، تلاش مجدد در صورت خطا یا تأخیر GitHub هستند.
+    # فقط «بیدارباش» هستند: ۱۸:۳۵ UTC ≈ ۲۲:۰۵ تهران
+    # اجراهای ساعتی بعدی، تلاش مجدد در صورت خطا یا تأخیر GitHub هستند (تا ۴ ساعت).
     # تصمیم اصلی زمان (Asia/Tehran) و جلوگیری از انتشار تکراری داخل bot.py است.
-    - cron: "35 6,7,8,9 * * *"
     - cron: "35 18,19,20,21 * * *"
   workflow_dispatch:
     inputs:
@@ -30,7 +29,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install feedparser requests jdatetime
+      - run: pip install feedparser requests
       - name: Run Notio Brief
         run: python bot.py
         env:
