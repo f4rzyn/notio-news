@@ -22,7 +22,9 @@ PREFILTER_MIN = 3          # حداقل امتیاز کلیدواژه‌ای ب�
 MAX_PER_SOURCE = 5         # حداکثر نامزد از هر منبع
 MSG_LIMIT = 3900           # سقف کاراکتر پیام (حد تلگرام ۴۰۹۶)
 STATE_FILE = "state.json"
-UA = {"User-Agent": "Mozilla/5.0 (compatible; NotioBriefBot/1.0)"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/124.0 Safari/537.36",
+      "Accept": "application/rss+xml, application/xml, text/xml, */*"}
 
 # (آدرس RSS, نام نمایشی, نوع منبع, امتیاز اعتبار)
 # official = نهاد رسمی | media = رسانه معتبر | niche = رسانه تخصصی (فقط با تأیید منبع دوم)
@@ -50,14 +52,35 @@ FEEDS = [
     ("https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml", "نیویورک‌تایمز", "media", 0),
     ("https://feeds.bloomberg.com/markets/news.rss", "Bloomberg", "media", 0),
     ("https://www.theblock.co/rss.xml", "The Block", "media", 0),
-    ("https://www.financialjuice.com/feed.ashx?xy=rss", "FinancialJuice", "niche", 0),
-    ("https://www.odaily.news/rss", "Odaily", "niche", 0),
+    ("https://www.financialjuice.com/feed.ashx?xy=rss", "FinancialJuice", "media", 0),
+    ("https://www.odaily.news/rss", "Odaily", "media", 0),
     ("https://feeds.bbci.co.uk/news/business/rss.xml", "BBC Business", "media", 0),
     ("https://www.theguardian.com/business/rss", "Guardian Business", "media", 0),
-    ("https://decrypt.co/feed", "Decrypt", "niche", 0),
-    ("https://oilprice.com/rss/main", "OilPrice", "niche", 0),
-    ("https://cointelegraph.com/rss", "Cointelegraph", "niche", 0),
-    ("https://www.mining.com/feed/", "Mining.com", "niche", 0),
+    ("https://decrypt.co/feed", "Decrypt", "media", 0),
+    ("https://www.investing.com/rss/news.rss", "Investing.com", "media", 0),
+    ("https://www.investing.com/rss/news_25.rss", "Investing.com", "media", 0),
+    ("https://www.investing.com/rss/news_14.rss", "Investing.com", "media", 0),
+    ("https://www.investing.com/rss/news_95.rss", "Investing.com", "media", 0),
+    ("https://www.investing.com/rss/news_1.rss", "Investing.com", "media", 0),
+    ("https://www.investing.com/rss/news_11.rss", "Investing.com", "media", 0),
+    ("https://www.investing.com/rss/news_301.rss", "Investing.com", "media", 0),
+    ("https://seekingalpha.com/market_currents.xml", "Seeking Alpha", "media", 0),
+    ("https://seekingalpha.com/feed.xml", "Seeking Alpha", "media", 0),
+    ("https://www.ft.com/markets?format=rss", "Financial Times", "media", 0),
+    ("https://www.ft.com/commodities?format=rss", "Financial Times", "media", 0),
+    ("https://www.ft.com/global-economy?format=rss", "Financial Times", "media", 0),
+    ("https://moxie.foxbusiness.com/google-publisher/latest.xml", "Fox Business", "media", 0),
+    ("https://moxie.foxbusiness.com/google-publisher/markets.xml", "Fox Business", "media", 0),
+    ("https://moxie.foxbusiness.com/google-publisher/economy.xml", "Fox Business", "media", 0),
+    ("https://feeds.businessinsider.com/custom/all", "Business Insider", "media", 0),
+    ("https://markets.businessinsider.com/rss/news", "Business Insider", "media", 0),
+    ("https://www.fxstreet.com/rss/news", "FXStreet", "media", 0),
+    ("https://www.cnbc.com/id/19836768/device/rss/rss.html", "CNBC", "media", 0),
+    ("https://www.cnbc.com/id/15839069/device/rss/rss.html", "CNBC", "media", 0),
+    ("https://feeds.content.dowjones.io/public/rss/mw_realtimeheadlines", "MarketWatch", "media", 0),
+    ("https://oilprice.com/rss/main", "OilPrice", "media", 0),
+    ("https://cointelegraph.com/rss", "Cointelegraph", "media", 0),
+    ("https://www.mining.com/feed/", "Mining.com", "media", 0),
 ]
 KIND_RANK = {"official": 0, "media": 1, "niche": 2}
 
@@ -111,6 +134,10 @@ PENALTY = (r"stocks? to buy|best stocks|how to|should you|top \d+|motley|\bopini
            r"podcast|\bwatch\b:|here's why you|horoscope|celebrity|sports|\bnfl\b|\bnba\b|"
            r"prop trad|best (?:forex|online|futures|crypto) brokers|webinar|loyalty program|get certified")
 
+POLITICS = (r"election|midterm|campaign trail|ceasefire|cease-fire|peace talks|impeach|parliament|"
+            r"lawmakers|white house says|kremlin|protest|\bcoup\b|diplomat|summit|treaty|"
+            r"military strike|missile|invasion|airstrike|\bwar\b|\bgaza\b|\bukraine\b")
+
 STOP = set("the a an of to in on for and or at by with as from is are was were be will after amid "
            "over its it that this says say new us u.s. than more into about up down".split())
 
@@ -161,6 +188,8 @@ def score(title, summary):
             best_cat, best = cat, s
     if re.search(PENALTY, text):
         total -= 8
+    if re.search(POLITICS, text):
+        total -= 6                      # اخبار سیاسی به‌سختی وارد نامزدها می‌شوند
     return total, best_cat
 
 
@@ -290,7 +319,10 @@ stocks (سهام و شاخص‌ها و شرکت‌های بزرگ)، fx (ارز 
 
 قواعد انتخاب:
 - فقط خبرهایی که واقعاً بر بازارها اثر می‌گذارند. هرگز برای پر کردن گزارش خبر کم‌اهمیت انتخاب نکن. اگر خبر مهمی نیست، items را خالی برگردان.
-- اخبار سیاسی، اجتماعی، سرگرمی و غیرمالی فقط اگر اثر اقتصادی مستقیم و قابل‌توجه دارند.
+- فقط خبر اقتصادی و مالی. هیچ خبر سیاسی منتشر نکن: انتخابات، احزاب، دیپلماسی، جنگ و درگیری نظامی، مذاکرات سیاسی، اظهارات سیاستمداران درباره موضوعات غیراقتصادی، حتی اگر منبع به واکنش بازار اشاره کرده باشد.
+- استثنا: تصمیم‌ها و داده‌های رسمی اقتصادی (بانک مرکزی، آمار رسمی، بودجه و تعرفه‌های مشخص با محتوای اقتصادی). در این موارد هم لحن خبر اقتصادی باشد، نه سیاسی.
+- در بخش impact علت‌های سیاسی را بازگو نکن؛ فقط اثر اقتصادی/بازاری را بنویس.
+- اخبار اجتماعی، سرگرمی و غیرمالی را رد کن.
 - محتوای تبلیغاتی، آموزشی، پراپ‌تریدینگ و معرفی کارگزار را رد کن.
 - اگر چند خبر یک رویداد را پوشش می‌دهند، فقط یکی را (بهترین/رسمی‌ترین) انتخاب کن.
 - خبرهای تحلیلی، توصیه‌ای یا «چه سهمی بخریم» را رد کن.
@@ -460,7 +492,7 @@ def main():
     now = datetime.now(TZ)
     manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
     dry = os.environ.get("DRY_RUN", "").lower() == "true"
-    slot, start = current_slot(now)
+    slot, _ = current_slot(now)
     key = slot.strftime("%Y-%m-%dT%H:%M")
     print(f"اکنون (تهران): {now:%Y-%m-%d %H:%M} | گزارش: {key} | حالت: "
           f"{'دستی' if manual else 'زمان‌بندی‌شده'}{' (آزمایشی)' if dry else ''}")
@@ -480,7 +512,9 @@ def main():
         print("خطا: TG_TOKEN یا GEMINI_API_KEY تنظیم نشده است.")
         return 1
 
-    cands, ok_feeds = collect(start.timestamp(), slot.timestamp())
+    end_ts = now.timestamp() + 300                      # فقط اخبار منتشرشده تا همین لحظه
+    start_ts = now.timestamp() - WINDOW_HOURS * 3600    # و حداکثر ۲۴ ساعت اخیر
+    cands, ok_feeds = collect(start_ts, end_ts)
     if ok_feeds < len(FEEDS) // 2:
         print(f"خطا: فقط {ok_feeds} از {len(FEEDS)} منبع در دسترس بود؛ بعداً دوباره تلاش می‌شود.")
         return 1
@@ -504,7 +538,8 @@ def main():
         c["text"] = t
         print(f"  [{c['score']:>2}|{c['kind']}|✓{c['confirmations']}] {c['source']}: {c['title'][:70]} | {c['link']}")
 
-    window = f"{start:%Y-%m-%d %H:%M} تا {slot:%Y-%m-%d %H:%M} به وقت تهران"
+    window = (f"{datetime.fromtimestamp(start_ts, TZ):%Y-%m-%d %H:%M} تا "
+              f"{now:%Y-%m-%d %H:%M} به وقت تهران")
     raw_items = ask_gemini(gkey, cands, window)
     if raw_items is None:
         print("خطا: Gemini پاسخ معتبر نداد؛ چیزی منتشر نشد و بعداً دوباره تلاش می‌شود.")
