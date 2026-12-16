@@ -86,10 +86,9 @@ KIND_RANK = {"official": 0, "media": 1, "niche": 2}
 
 CAT_TITLES = {
     "macro": "🏛 اقتصاد کلان",
-    "energy": "⛽ انرژی",
+    "energy": "انرژی و فلزات 🛢️",
     "stocks": "📈 بازار سهام",
     "fx": "📊 فارکس",
-    "metals": "🥇 فلزات",
     "crypto": "₿ کریپتو",
 }
 
@@ -118,7 +117,7 @@ KEYWORDS = {
         r"dollar index|\bdxy\b|\busd/jpy\b|eur/usd|gbp/usd|usd/jpy|forex": 4,
         r"\bdollar\b|\byen\b|\beuro\b|sterling|currency": 2,
     },
-    "metals": {
+    "energy_metals": {
         r"\bgold\b|\bsilver\b|\bcopper\b|platinum|palladium|lithium|iron ore": 3,
         r"bullion|precious metals|gold price|copper price": 3,
     },
@@ -185,7 +184,7 @@ def score(title, summary):
         s = sum(w for pat, w in kws.items() if re.search(pat, text))
         total += s
         if s > best:
-            best_cat, best = cat, s
+            best_cat, best = ("energy" if cat == "energy_metals" else cat), s
     if re.search(PENALTY, text):
         total -= 8
     if re.search(POLITICS, text):
@@ -314,14 +313,14 @@ def gemini_models(key):
 PROMPT = """تو سردبیر ارشد یک رسانه اقتصادی فارسی (Notio Markets) هستی. فهرست خبرهای زیر از منابع رسمی و رسانه‌های معتبر بین‌المللی گرفته شده است.
 وظیفه: مهم‌ترین و اثرگذارترین خبرها را انتخاب کن و برای یک بولتن حرفه‌ای تلگرامی به فارسی بنویس.
 
-حوزه‌های مجاز (category): macro (اقتصاد کلان، سیاست پولی، بانک‌های مرکزی، داده‌های اقتصادی)، energy (نفت، گاز، انرژی)،
-stocks (سهام و شاخص‌ها و شرکت‌های بزرگ)، fx (فارکس)، metals (طلا، نقره، مس و فلزات)، crypto (کریپتو).
+حوزه‌های مجاز (category): macro (اقتصاد کلان، سیاست پولی، بانک‌های مرکزی، داده‌های اقتصادی)، energy (نفت، گاز، انرژی و همچنین طلا، نقره، مس و سایر فلزات؛ این دو بازار یک حوزه‌اند)،
+stocks (سهام و شاخص‌ها و شرکت‌های بزرگ)، fx (فارکس)، crypto (کریپتو).
 
 قواعد انتخاب:
 - فقط خبرهایی که واقعاً بر بازارها اثر می‌گذارند. هرگز برای پر کردن گزارش خبر کم‌اهمیت انتخاب نکن. اگر خبر مهمی نیست، items را خالی برگردان.
 - فقط خبر اقتصادی و مالی. هیچ خبر سیاسی منتشر نکن: انتخابات، احزاب، دیپلماسی، جنگ و درگیری نظامی، مذاکرات سیاسی، اظهارات سیاستمداران درباره موضوعات غیراقتصادی، حتی اگر منبع به واکنش بازار اشاره کرده باشد.
 - استثنا: تصمیم‌ها و داده‌های رسمی اقتصادی (بانک مرکزی، آمار رسمی، بودجه و تعرفه‌های مشخص با محتوای اقتصادی). در این موارد هم لحن خبر اقتصادی باشد، نه سیاسی.
-- تعداد خبر هر حوزه به‌طور میانگین ۱ تا ۲ باشد و به اهمیت خبرها بستگی دارد: اگر خبر مهم بیشتری بود یکی بیشتر، اگر کمتر بود یکی کمتر (حتی صفر). برای کریپتو میانگین ۱ خبر. حوزه‌ای که خبر مهم ندارد را خالی بگذار.
+- تعداد خبر هر حوزه به‌طور میانگین ۱ تا ۲ باشد و به اهمیت خبرها بستگی دارد: اگر خبر مهم بیشتری بود یکی بیشتر، اگر کمتر بود یکی کمتر (حتی صفر). برای کریپتو میانگین ۱ خبر. حوزه «انرژی و فلزات» دو بازار را پوشش می‌دهد و می‌تواند یکی بیشتر داشته باشد (میانگین ۲ تا ۳ خبر، از هر دو بازار). حوزه‌ای که خبر مهم ندارد را خالی بگذار.
 - اخبار اجتماعی، سرگرمی و غیرمالی را رد کن.
 - محتوای تبلیغاتی، آموزشی، پراپ‌تریدینگ و معرفی کارگزار را رد کن.
 - اگر چند خبر یک رویداد را پوشش می‌دهند، فقط یکی را (بهترین/رسمی‌ترین) انتخاب کن.
@@ -338,7 +337,7 @@ stocks (سهام و شاخص‌ها و شرکت‌های بزرگ)، fx (فار�
 - حداکثر {MAX} خبر.
 
 خروجی فقط JSON معتبر به این شکل:
-{"items":[{"id":<شماره خبر>,"category":"macro|energy|stocks|fx|metals|crypto","headline":"...","detail":"...","importance":<1-10>}]}
+{"items":[{"id":<شماره خبر>,"category":"macro|energy|stocks|fx|crypto","headline":"...","detail":"...","importance":<1-10>}]}
 
 اخبار (بازه: {WINDOW}):
 {DATA}
@@ -407,6 +406,8 @@ def validate(items, cands):
             idx = int(it["id"])
             c = cands[idx]
             cat = it["category"]
+            if cat == "metals":
+                cat = "energy"
             imp = int(it["importance"])
             headline = str(it["headline"]).strip()
         except Exception:
@@ -426,7 +427,7 @@ def validate(items, cands):
                      "importance": imp, "source": c["source"], "en_title": c["title"]})
     good.sort(key=lambda x: -x["importance"])
     # سهمیه هر حوزه: پایه ۲ (کریپتو ۱)، یکی بیشتر فقط برای خبر بسیار مهم
-    base = {"crypto": 1}
+    base = {"crypto": 1, "energy": 3}
     extra_min = {"crypto": 8}
     used, out = {}, []
     for it in good:
