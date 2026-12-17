@@ -1,7 +1,8 @@
 {
  "slots": {
   "2026-12-16T10:00": "sent",
-  "2026-12-16T22:00": "sent"
+  "2026-12-16T22:00": "sent",
+  "2026-12-17T22:00": "sent"
  },
  "titles": [
   {
@@ -43,6 +44,26 @@
   {
    "t": "Asian Coal Prices Hit Three-Year High as China’s Cold Snap Boosts Demand",
    "k": "2026-12-16T22:00"
+  },
+  {
+   "t": "ECB raises key interest rates by 25 bps in December monetary policy meeting, as expected",
+   "k": "2026-12-17T22:00"
+  },
+  {
+   "t": "Bank Rate maintained at 4% - December 2026 Monetary Policy Summary and Minutes",
+   "k": "2026-12-17T22:00"
+  },
+  {
+   "t": "Oil prices surge 3% as Iran escalates attacks on Middle East tankers",
+   "k": "2026-12-17T22:00"
+  },
+  {
+   "t": "Copper price surges back above $12,000 as short sellers retreat",
+   "k": "2026-12-17T22:00"
+  },
+  {
+   "t": "Bitcoin holds above $45K as tech stocks rally, ECB raises rates",
+   "k": "2026-12-17T22:00"
   }
  ]
 }
