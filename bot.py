@@ -86,7 +86,7 @@ KIND_RANK = {"official": 0, "media": 1, "niche": 2}
 
 CAT_TITLES = {
     "macro": "🏛 اقتصاد کلان",
-    "energy": "انرژی و فلزات 🛢️",
+    "energy": "🛢️ انرژی و فلزات",
     "stocks": "📈 بازار سهام",
     "fx": "📊 فارکس",
     "crypto": "₿ کریپتو",
@@ -445,7 +445,7 @@ def validate(items, cands):
 # ───────────────────────── ساخت پیام ─────────────────────────
 def render(items, slot):
     esc = lambda s: html.escape(s.strip())
-    out = ["<b>NOTIO BRIEF</b> | مرور مهم‌ترین اخبار اقتصادی روز"]
+    out = ["<b>NOTIO BRIEF</b> | مرور اخبار اقتصادی روز"]
     order = []
     for it in items:                           # ترتیب حوزه‌ها بر اساس مهم‌ترین خبر هر حوزه
         if it["cat"] not in order:
