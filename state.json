@@ -2,7 +2,8 @@
  "slots": {
   "2026-12-16T10:00": "sent",
   "2026-12-16T22:00": "sent",
-  "2026-12-17T22:00": "sent"
+  "2026-12-17T22:00": "sent",
+  "2026-12-18T22:00": "sent"
  },
  "titles": [
   {
@@ -64,6 +65,18 @@
   {
    "t": "Bitcoin holds above $45K as tech stocks rally, ECB raises rates",
    "k": "2026-12-17T22:00"
+  },
+  {
+   "t": "Japan lifts interest rate again, ending the year with most hikes since 1989",
+   "k": "2026-12-18T22:00"
+  },
+  {
+   "t": "New York Fed President Williams says AI-driven inflation likely will require higher interest rates",
+   "k": "2026-12-18T22:00"
+  },
+  {
+   "t": "Brent oil holds near $90 as Iranian tanker attacks spread beyond Strait of Hormuz",
+   "k": "2026-12-18T22:00"
   }
  ]
 }
