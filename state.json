@@ -4,7 +4,8 @@
   "2026-12-16T22:00": "sent",
   "2026-12-17T22:00": "sent",
   "2026-12-18T22:00": "sent",
-  "2026-12-19T22:00": "sent"
+  "2026-12-19T22:00": "sent",
+  "2026-12-20T22:00": "sent"
  },
  "titles": [
   {
@@ -102,6 +103,14 @@
   {
    "t": "Kansas City Fed Manufacturing Index: Continued Growth In December",
    "k": "2026-12-19T22:00"
+  },
+  {
+   "t": "3 big things we're watching in the holiday-shortened trading week ahead",
+   "k": "2026-12-20T22:00"
+  },
+  {
+   "t": "Ethereum wallets should be quantum-safe without moving funds in 2027",
+   "k": "2026-12-20T22:00"
   }
  ]
 }
