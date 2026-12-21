@@ -29,15 +29,15 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 # (آدرس RSS, نام نمایشی, نوع منبع, امتیاز اعتبار)
 # official = نهاد رسمی | media = رسانه معتبر | niche = رسانه تخصصی (فقط با تأیید منبع دوم)
 FEEDS = [
-    ("https://www.federalreserve.gov/feeds/press_all.xml", "فدرال رزرو", "official", 3),
-    ("https://www.federalreserve.gov/feeds/press_monetary.xml", "فدرال رزرو", "official", 3),
-    ("https://www.bls.gov/feed/bls_latest.rss", "اداره آمار کار آمریکا (BLS)", "official", 3),
-    ("https://apps.bea.gov/rss/rss.xml", "اداره تحلیل اقتصادی آمریکا (BEA)", "official", 3),
-    ("https://www.eia.gov/rss/todayinenergy.xml", "اداره اطلاعات انرژی آمریکا (EIA)", "official", 3),
-    ("https://www.ecb.europa.eu/rss/press.html", "بانک مرکزی اروپا", "official", 3),
-    ("https://www.bankofengland.co.uk/rss/news", "بانک مرکزی انگلیس", "official", 3),
-    ("https://www.boj.or.jp/en/rss/whatsnew.xml", "بانک مرکزی ژاپن", "official", 3),
-    ("https://www.sec.gov/news/pressreleases.rss", "کمیسیون بورس آمریکا (SEC)", "official", 2),
+    ("https://www.federalreserve.gov/feeds/press_all.xml", "Federal Reserve", "official", 3),
+    ("https://www.federalreserve.gov/feeds/press_monetary.xml", "Federal Reserve", "official", 3),
+    ("https://www.bls.gov/feed/bls_latest.rss", "BLS", "official", 3),
+    ("https://apps.bea.gov/rss/rss.xml", "BEA", "official", 3),
+    ("https://www.eia.gov/rss/todayinenergy.xml", "EIA", "official", 3),
+    ("https://www.ecb.europa.eu/rss/press.html", "ECB", "official", 3),
+    ("https://www.bankofengland.co.uk/rss/news", "Bank of England", "official", 3),
+    ("https://www.boj.or.jp/en/rss/whatsnew.xml", "Bank of Japan", "official", 3),
+    ("https://www.sec.gov/news/pressreleases.rss", "SEC", "official", 2),
     ("https://www.cnbc.com/id/20910258/device/rss/rss.html", "CNBC", "media", 0),
     ("https://www.cnbc.com/id/10000664/device/rss/rss.html", "CNBC", "media", 0),
     ("https://www.cnbc.com/id/100003114/device/rss/rss.html", "CNBC", "media", 0),
@@ -48,8 +48,8 @@ FEEDS = [
     ("https://investinglive.com/feed/centralbank/", "investingLive", "media", 0),
     ("https://investinglive.com/feed/cryptocurrency/", "investingLive", "media", 0),
     ("https://finance.yahoo.com/news/rssindex", "Yahoo Finance", "media", 0),
-    ("https://feeds.content.dowjones.io/public/rss/RSSMarketsMain", "وال‌استریت ژورنال", "media", 0),
-    ("https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml", "نیویورک‌تایمز", "media", 0),
+    ("https://feeds.content.dowjones.io/public/rss/RSSMarketsMain", "Wall Street Journal", "media", 0),
+    ("https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml", "New York Times", "media", 0),
     ("https://feeds.bloomberg.com/markets/news.rss", "Bloomberg", "media", 0),
     ("https://www.theblock.co/rss.xml", "The Block", "media", 0),
     ("https://www.financialjuice.com/feed.ashx?xy=rss", "FinancialJuice", "media", 0),
@@ -83,6 +83,8 @@ FEEDS = [
     ("https://www.mining.com/feed/", "Mining.com", "media", 0),
 ]
 KIND_RANK = {"official": 0, "media": 1, "niche": 2}
+
+CAT_ORDER = ["macro", "energy", "stocks", "fx", "crypto"]   # ترتیب ثابت نمایش حوزه‌ها
 
 CAT_TITLES = {
     "macro": "🏛 اقتصاد کلان",
@@ -446,10 +448,7 @@ def validate(items, cands):
 def render(items, slot):
     esc = lambda s: html.escape(s.strip())
     out = ["<b>NOTIO BRIEF</b> | مرور اخبار اقتصادی روز"]
-    order = []
-    for it in items:                           # ترتیب حوزه‌ها بر اساس مهم‌ترین خبر هر حوزه
-        if it["cat"] not in order:
-            order.append(it["cat"])
+    order = [c for c in CAT_ORDER if any(it["cat"] == c for it in items)]   # ترتیب ثابت؛ حوزه خالی حذف می‌شود
     for cat in order:
         out += ["", f"<b>{CAT_TITLES[cat]}</b>"]
         for it in [x for x in items if x["cat"] == cat]:
