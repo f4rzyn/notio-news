@@ -8,7 +8,8 @@
   "2026-12-20T22:00": "sent",
   "2026-12-21T22:00": "sent",
   "2026-12-22T22:00": "sent",
-  "2026-12-23T22:00": "sent"
+  "2026-12-23T22:00": "sent",
+  "2026-12-24T22:00": "sent"
  },
  "titles": [
   {
@@ -134,6 +135,22 @@
   {
    "t": "Core inflation accelerated to a three-year high, Fed’s preferred measure shows",
    "k": "2026-12-23T22:00"
+  },
+  {
+   "t": "Fed seen hiking in January, but big banks are 125bp apart on where rates end 2027",
+   "k": "2026-12-24T22:00"
+  },
+  {
+   "t": "investingLive Americas FX news wrap 23 Dec: It's a Wrap: PCE inflation remains elevated, but AI stocks rebound ahead of Christmas",
+   "k": "2026-12-24T22:00"
+  },
+  {
+   "t": "Gold Settles Higher as Oil Prices, Dollar Slip",
+   "k": "2026-12-24T22:00"
+  },
+  {
+   "t": "Bitcoin, Asian stocks find Christmas cheer in US-China trade truce",
+   "k": "2026-12-24T22:00"
   }
  ]
 }
