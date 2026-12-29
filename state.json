@@ -10,7 +10,8 @@
   "2026-12-22T22:00": "sent",
   "2026-12-23T22:00": "sent",
   "2026-12-24T22:00": "sent",
-  "2026-12-28T22:00": "sent"
+  "2026-12-28T22:00": "sent",
+  "2026-12-29T22:00": "sent"
  },
  "titles": [
   {
@@ -168,6 +169,30 @@
   {
    "t": "Japan factory output rises just 0.2% in November, missing forecasts as retail sales lag",
    "k": "2026-12-28T22:00"
+  },
+  {
+   "t": "Goldman sees one more Fed hike, then a November cut, defying bond market bets for 2027",
+   "k": "2026-12-29T22:00"
+  },
+  {
+   "t": "Case Schiller home price index +0.2% vs 0.1% estimate. YoY 2.4% vs 2.6% last month.",
+   "k": "2026-12-29T22:00"
+  },
+  {
+   "t": "Chinese stock markets hit by ‘absolutely brutal’ tech sell-off in 2026",
+   "k": "2026-12-29T22:00"
+  },
+  {
+   "t": "Bitcoin faces $45K downside risk as US Treasury yields climb",
+   "k": "2026-12-29T22:00"
+  },
+  {
+   "t": "investingLive Americas FX news wrap 28 Dec: US stocks fall as chip concerns temper Santa Claus rally",
+   "k": "2026-12-29T22:00"
+  },
+  {
+   "t": "Gold Futures Fall As Market Awaits Fed Minutes",
+   "k": "2026-12-29T22:00"
   }
  ]
 }
