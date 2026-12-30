@@ -11,7 +11,8 @@
   "2026-12-23T22:00": "sent",
   "2026-12-24T22:00": "sent",
   "2026-12-28T22:00": "sent",
-  "2026-12-29T22:00": "sent"
+  "2026-12-29T22:00": "sent",
+  "2026-12-30T22:00": "sent"
  },
  "titles": [
   {
@@ -193,6 +194,30 @@
   {
    "t": "Gold Futures Fall As Market Awaits Fed Minutes",
    "k": "2026-12-29T22:00"
+  },
+  {
+   "t": "Fed officials see more rate hikes ahead, with some open to bigger moves, minutes show",
+   "k": "2026-12-30T22:00"
+  },
+  {
+   "t": "U.S. Crude Oil Stockpiles Post Large Weekly Increase",
+   "k": "2026-12-30T22:00"
+  },
+  {
+   "t": "Gold Futures Lose Ground As U.S. Dollar Gains",
+   "k": "2026-12-30T22:00"
+  },
+  {
+   "t": "investingLive Asia-Pacific market news: Chip shares sink Seoul",
+   "k": "2026-12-30T22:00"
+  },
+  {
+   "t": "PBOC is expected to set the USD/CNY reference rate at 6.6802 – Reuters estimate",
+   "k": "2026-12-30T22:00"
+  },
+  {
+   "t": "Bittensor stops producing blocks amid suspected crypto exploit",
+   "k": "2026-12-30T22:00"
   }
  ]
 }
