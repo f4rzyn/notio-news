@@ -12,7 +12,8 @@
   "2026-12-24T22:00": "sent",
   "2026-12-28T22:00": "sent",
   "2026-12-29T22:00": "sent",
-  "2026-12-30T22:00": "sent"
+  "2026-12-30T22:00": "sent",
+  "2026-12-31T22:00": "sent"
  },
  "titles": [
   {
@@ -218,6 +219,22 @@
   {
    "t": "Bittensor stops producing blocks amid suspected crypto exploit",
    "k": "2026-12-30T22:00"
+  },
+  {
+   "t": "Fed officials float larger rate hikes as inflation progress stalls",
+   "k": "2026-12-31T22:00"
+  },
+  {
+   "t": "Copper prices surge as Trump puts 15% tariff on refined product",
+   "k": "2026-12-31T22:00"
+  },
+  {
+   "t": "investingLive European session wrap: Oil surges as Middle East tensions flare up again",
+   "k": "2026-12-31T22:00"
+  },
+  {
+   "t": "Bitcoin briefly tops $51K as $350M in BTC shorts liquidated",
+   "k": "2026-12-31T22:00"
   }
  ]
 }
